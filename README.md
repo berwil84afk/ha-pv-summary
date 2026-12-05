@@ -27,12 +27,6 @@ Requires Home Assistant **2025.3** or newer. Setup and dashboard are available i
 1. In HACS, search for **"PV Summary"** → Download → restart Home Assistant
 2. **Settings → Devices & services → Add integration → "PV Summary"**
 
-If PV Summary does not show up in the HACS search yet (the inclusion in the HACS default repositories is pending), add it as a custom repository first:
-
-1. HACS → menu (⋮) → **Custom repositories**
-2. Repository `https://github.com/berwil84afk/ha-pv-summary`, type **Integration** → Add
-3. Then continue with the steps above
-
 ## Manual installation
 
 1. Copy the folder `custom_components/pv_overview` to `/config/custom_components/pv_overview`
