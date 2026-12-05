@@ -1169,7 +1169,7 @@ class PVSummaryPanel extends HTMLElement {
     const avg30 = this._num("avg_daily_30");
     if (avg30 !== null) chips.push(`<span class="chip click" data-key="avg_daily_30"><ha-icon icon="mdi:chart-line" style="--mdc-icon-size:16px"></ha-icon>Ø ${fmt(avg30, 1)} ${TT("kWh/Tag", "kWh/day")}</span>`);
     const views = this._entry.strings?.length
-      ? `<div class="views">${[["overview", TT("Übersicht", "Overview")], ["strings", "Strings"]].map(([v, label]) => `<button data-view="${v}" class="${this._view === v ? "active" : ""}">${label}</button>`).join("")}</div>`
+      ? `<div class="views">${[["overview", TT("Übersicht", "Overview")], ["strings", TT("Strings", "Strings")]].map(([v, label]) => `<button data-view="${v}" class="${this._view === v ? "active" : ""}">${label}</button>`).join("")}</div>`
       : "";
     const edit = this._cardEdit
       ? `<span class="navbtns cedit"><button class="navbtn" data-card="reset"><ha-icon icon="mdi:restore" style="--mdc-icon-size:15px"></ha-icon> ${TT("Standardansicht", "Default view")}</button><button class="navbtn" data-card="cancel">${TT("Abbrechen", "Cancel")}</button><button class="navbtn active" data-card="done">${TT("Fertig", "Done")}</button></span>`
@@ -1494,7 +1494,7 @@ class PVSummaryPanel extends HTMLElement {
     const allLoaded = Object.keys(this._yearDays).some((k) => k === `${prefix}${year - 1}`) || month > 0;
     const prevDisabled = firstKnown !== null && allLoaded && new Date(year, month, 1).getTime() <= startOfDay(firstKnown);
     const nextDisabled = new Date(year, month + 1, 1) > now;
-    const names = TT(["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]);
+    const names = TT(["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"], ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]);
     let cells = names.map((n) => `<span class="calh">${n}</span>`).join("");
     for (let i = 0; i < (new Date(year, month, 1).getDay() + 6) % 7; i++) cells += "<span></span>";
     const sel = startOfDay(this._dayStart);
@@ -1878,7 +1878,7 @@ class PVSummaryPanel extends HTMLElement {
     const steps = this._hass?.themes?.darkMode ? ["#27500a", "#3b6d11", "#639922", "#97c459", "#c0dd97"] : ["#c0dd97", "#97c459", "#639922", "#3b6d11", "#27500a"];
     const color = (v) => v === undefined ? "var(--divider-color, rgba(0,0,0,.12))" : v < 0 ? "#e24b4a" : v === 0 || best <= 0 ? "var(--secondary-background-color, rgba(0,0,0,.06))" : steps[Math.min(4, Math.floor((v / best) * 5))];
     let svg = "";
-    if (weeks) TT(["Mo", "Mi", "Fr"], ["Mon", "Wed", "Fri"]).forEach((w, i) => { svg += `<text x="0" y="${(T + i * 2 * (cs + g) + cs - 1).toFixed(1)}">${w}</text>`; });
+    if (weeks) TT(["Mo", "Mi", "Fr"], ["Mon", "Wed", "Fri"], ["Пн", "Ср", "Пт"]).forEach((w, i) => { svg += `<text x="0" y="${(T + i * 2 * (cs + g) + cs - 1).toFixed(1)}">${w}</text>`; });
     else [1, 10, 20, 31].forEach((dd) => { svg += `<text x="${(L + (dd - 1) * (cs + g) + cs / 2).toFixed(1)}" y="10" text-anchor="middle">${dd}</text>`; });
     let bestDone = false;
     for (let i = 0; i < n; i++) {
@@ -2349,7 +2349,7 @@ class PVSummaryPanel extends HTMLElement {
       <div class="share">
         <div><div class="lbl">${TT("Heute", "Today")} · ${fmt(totalToday, 2)} kWh</div>${stack(info.map((x) => ({ v: x.today || 0, color: x.color })), totalToday)}</div>
         <div><div class="lbl">${TT("Letzte 30 Tage", "Last 30 days")} · ${fmt(total30, 1)} kWh</div>${total30 > 0 ? stack(info.map((x) => ({ v: x.sum30, color: x.color })), total30) : `<div class="muted" style="font-size:12px">${TT("Noch keine Statistik", "No statistics yet")}</div>`}</div>
-        <div class="legend"><span class="muted" style="font-size:12px">String<b style="font-weight:400">${TT("heute", "today")}</b><i>${TT("30 Tage", "30 days")}</i></span>${legend}</div>
+        <div class="legend"><span class="muted" style="font-size:12px">${TT("String", "String", "Стринг")}<b style="font-weight:400">${TT("heute", "today")}</b><i>${TT("30 Tage", "30 days")}</i></span>${legend}</div>
       </div></div>`;
   }
 
@@ -2396,8 +2396,196 @@ class PVSummaryPanel extends HTMLElement {
 // ------------------------------------------------------------------ Hilfsfunktionen
 
 let currentLocale = "de";
-// Texte: Deutsch, wenn Home Assistant auf Deutsch steht, sonst Englisch
-const TT = (de, en) => (currentLocale.toLowerCase().startsWith("de") ? de : en);
+// Texte nach der Sprache von Home Assistant: Deutsch, Russisch, sonst Englisch.
+// Russisch kommt aus dem dritten Argument oder aus dem Wörterbuch RU (Schlüssel = deutscher Text);
+// fehlt beides, gilt Englisch.
+const TT = (de, en, ru) => {
+  const lang = currentLocale.toLowerCase();
+  if (lang.startsWith("de")) return de;
+  if (lang.startsWith("ru")) return ru ?? (typeof de === "string" && Object.hasOwn(RU, de) ? RU[de] : en);
+  return en;
+};
+
+// Russische Übersetzung des Panels, beigesteuert von montagnicm (Issue #2)
+const RU = {
+  "Lade Daten …": "Загрузка данных…",
+  "PV Summary konnte nicht geladen werden": "Не удалось загрузить сводку PV",
+  "Noch keine PV-Anlage eingerichtet.": "Солнечная установка ещё не настроена.",
+  "(bis jetzt)": "(на данный момент)",
+  "PV-Erzeugung": "Выработка PV",
+  "selbst genutzt": "Использовано самостоятельно",
+  "eingespeist": "Отдано в сеть",
+  "Eigenverbrauch": "Собственное потребление",
+  "Prozentpunkte ggü. Ø": "процентных пунктов относительно среднего",
+  "erster Tag, unvollständig": "первый день, неполные данные",
+  "Hausverbrauch": "Потребление дома",
+  "ggü. Ø": "относительно среднего",
+  "aus PV / Akku": "от PV / аккумулятора",
+  "aus dem Netz": "из сети",
+  "Autarkie": "Автономность",
+  "Eigenverbrauch, letzte 30 Tage": "Собственное потребление за последние 30 дней",
+  "Hausverbrauch, letzte 30 Tage": "Потребление дома за последние 30 дней",
+  "Haus": "Дом",
+  "Noch keine Tageswerte für Erzeugung und Einspeisung.": "Пока нет дневных данных о выработке и отдаче в сеть.",
+  "Noch keine Tageswerte für den Hausverbrauch.": "Пока нет дневных данных о потреблении дома.",
+  "Daten seit": "Данные с",
+  "nur volle Tage": "только полные дни",
+  "Ø Eigenverbrauch": "Среднее собственное потребление",
+  "Ø eingespeist": "Средняя отдача в сеть",
+  "zusammen": "всего",
+  "Ø Haus": "Среднее потребление дома",
+  "Schließen": "Закрыть",
+  "Verlauf öffnen": "Открыть историю",
+  "Balken = 100 % der PV-Erzeugung des Tages": "Столбец = 100 % дневной выработки PV",
+  "Balkenhöhe = PV-Erzeugung": "Высота столбца = выработка PV",
+  "gestrichelt = Ø": "пунктир = среднее",
+  "blass = erster Tag (unvollständig)": "бледный цвет = первый день (неполные данные)",
+  "heute heller": "сегодня выделено светлее",
+  "gestrichelt = Ø Haus": "пунктир = среднее потребление дома",
+  "schraffiert = erster Tag (unvollständig)": "штриховка = первый день (неполные данные)",
+  "Leistung je String": "Мощность по стрингам",
+  "Ertrag je String": "Выработка по стрингам",
+  "Produktion je String, 30 Tage": "Выработка по стрингам за 30 дней",
+  "Anteil am Gesamtertrag": "Доля в общей выработке",
+  "Module": "Модули",
+  "Energiefluss jetzt": "Текущий поток энергии",
+  "Kennzahlen": "Основные показатели",
+  "Leistung heute": "Мощность сегодня",
+  "Produktion der letzten 30 Tage": "Выработка за последние 30 дней",
+  "Zeiträume": "Периоды",
+  "Akkus": "Аккумуляторы",
+  "Durchschnitt und Rekorde": "Средние значения и рекорды",
+  "Produktion der letzten 12 Monate": "Выработка за последние 12 месяцев",
+  "Produktion im Jahr": "Выработка за год",
+  "Ziehen zum Verschieben": "Перетащите, чтобы переместить",
+  "halbe Breite": "Половина ширины",
+  "volle Breite": "Полная ширина",
+  "Nach vorne": "Переместить выше",
+  "Nach hinten": "Переместить ниже",
+  "Einblenden": "Показать",
+  "Ausblenden": "Скрыть",
+  "Alle Karten dieses Tabs auf die Standardansicht zurücksetzen?": "Сбросить все карточки этой вкладки к стандартному виду?",
+  "Leistung": "Мощность",
+  "lädt": "заряжается",
+  "entlädt": "разряжается",
+  "Akku": "Аккумулятор",
+  "Bezug": "Потребление из сети",
+  "Einspeisung": "Отдача в сеть",
+  "Netz": "Электросеть",
+  "produziert": "вырабатывает",
+  "ruht": "не работает",
+  "kWh/Tag": "кВт·ч/день",
+  "Übersicht": "Обзор",
+  "Standardansicht": "Стандартный вид",
+  "Abbrechen": "Отмена",
+  "Fertig": "Готово",
+  "Karten anordnen und ausblenden": "Расположение и скрытие карточек",
+  "Anpassen": "Настроить",
+  "Haus/Netz": "Дом / сеть",
+  "Netz bzw. Hausverbrauch nicht eingerichtet": "Датчик сети или потребления дома не настроен",
+  "ggü. Ø 30 Tage": "относительно среднего за 30 дней",
+  "Haus heute": "Потребление дома сегодня",
+  "Verbrauch · 30 Tage ›": "Потребление · 30 дней ›",
+  "Hausverbrauch der letzten 30 Tage": "Потребление дома за последние 30 дней",
+  "Diese Woche": "На этой неделе",
+  "gespart": "сэкономлено",
+  "Heute": "Сегодня",
+  "Gestern": "Вчера",
+  "Bester Tag ": "Лучший день ",
+  "Spitze heute": "Пиковое значение сегодня",
+  "um ": "в ",
+  "Ø Leistung": "Средняя мощность",
+  "während der Produktion": "во время выработки",
+  "Laufzeit heute": "Время работы сегодня",
+  "über": "за",
+  "Autarkie heute": "Автономность сегодня",
+  "Eigenverbrauch heute": "Собственное потребление сегодня",
+  "30 Tage ›": "30 дней ›",
+  "Eigenverbrauch und Einspeisung der letzten 30 Tage": "Собственное потребление и отдача в сеть за последние 30 дней",
+  "Ertragsprognose aus dem Energie-Dashboard": "Прогноз выработки из панели энергии",
+  "Prognose": "Прогноз",
+  "heute": "сегодня",
+  "am": "в",
+  "Jeder Punkt ist der Durchschnitt über 5 Minuten": "Каждая точка — среднее значение за 5 минут",
+  "Ø je 5 Minuten": "Среднее за 5 минут",
+  "Linien": "Линии",
+  "Gestapelt": "С накоплением",
+  "Mit eingeblendetem Haus, Akku oder Netz wird immer der ganze Tag gezeigt": "При отображении дома, аккумулятора или сети показывается весь день",
+  "Nur der Zeitraum mit Sonne bzw. Leistung": "Только период с солнцем или выработкой",
+  "Tag": "День",
+  "Ganzer Tag, 0 bis 24 Uhr": "Весь день, с 0 до 24 часов",
+  "Zoom zurücksetzen": "Сбросить масштаб",
+  "Vortag": "Предыдущий день",
+  "Tag im Kalender wählen": "Выбрать день в календаре",
+  "Nächster Tag": "Следующий день",
+  "Noch keine Verlaufsdaten für heute.": "За сегодня пока нет исторических данных.",
+  "Keine Daten vorhanden.": "Нет данных.",
+  "Alle Linien ausgeblendet.": "Все линии скрыты.",
+  "Kalender": "Календарь",
+  "Farbe = Ertrag des Tages": "Цвет = выработка за день",
+  "Strg + Mausrad zum Zoomen": "Ctrl + колесо мыши для масштабирования",
+  "Summe": "Итого",
+  " Uhr": " ч",
+  "Ø 5 min": "Среднее за 5 мин",
+  "Produktion im": "Выработка за",
+  "30 Tage": "30 дней",
+  "Monat": "Месяц",
+  "Vormonat": "Предыдущий месяц",
+  "Nächster Monat": "Следующий месяц",
+  "Statistiken werden gesammelt. Nach dem ersten vollen Tag erscheinen hier Balken.": "Собирается статистика. Столбцы появятся после первого полного дня.",
+  "geschätzt, inklusive Startwert vor der Einrichtung": "оценка, включая начальное значение до настройки",
+  "Balken = Anteil an der Hochrechnung aus Ø 30 Tage": "Столбец = доля в прогнозе на основе среднего за 30 дней",
+  "Dieser Monat": "Этот месяц",
+  "Dieses Jahr": "Этот год",
+  "Letzter Monat": "Прошлый месяц",
+  "Gesamt": "Всего",
+  "abbezahlt": "окуплено",
+  "Gewinn": "прибыль",
+  "voraussichtlich": "предположительно",
+  "Amortisation von": "Окупаемость за",
+  "Kapazität": "Ёмкость",
+  "Geladen heute (alle)": "Заряжено сегодня (все)",
+  "Geladen heute": "Заряжено сегодня",
+  "Entladen heute (alle)": "Разряжено сегодня (все)",
+  "Entladen heute": "Разряжено сегодня",
+  "Gemeinsam": "Суммарно",
+  "Vorjahr": "Предыдущий год",
+  "Nächstes Jahr": "Следующий год",
+  "je Tag": "в день",
+  "weniger": "меньше",
+  "mehr": "больше",
+  "bester Tag": "лучший день",
+  "Produktion": "Выработка",
+  "Hellstes Modul = 100 %": "Самый яркий модуль = 100 %",
+  "rel. zum stärksten": "относительно самого мощного",
+  "Jeder String zu seinem Tageshöchstwert": "Каждый стринг относительно своего дневного максимума",
+  "je String eigenes Max.": "Собственный максимум каждого стринга",
+  "Höchster Wert eines Moduls am ganzen Tag = 100 %": "Максимальное значение модуля за весь день = 100 %",
+  "zum Tagesmaximum": "относительно дневного максимума",
+  "Jetzt": "Сейчас",
+  "Anordnen": "Расположить",
+  "Drehen": "Повернуть",
+  "Tag abspielen": "Воспроизвести день",
+  "Tempo beim Abspielen": "Скорость воспроизведения",
+  "live": "текущий режим",
+  "Helligkeit je String zum Tageshöchstwert": "Яркость каждого стринга относительно дневного максимума",
+  "Helligkeit zum Tagesmaximum": "Яркость относительно дневного максимума",
+  "Helligkeit relativ zum stärksten Modul": "Яркость относительно самого мощного модуля",
+  "Strings": "Стринги",
+  "Bester Tag": "Лучший день",
+  "Leistungsrekord": "Рекорд мощности",
+  "Ø 7 Tage": "Среднее за 7 дней",
+  "Ø 30 Tage": "Среднее за 30 дней",
+  "Ø 365 Tage": "Среднее за 365 дней",
+  "Ø gesamt": "Среднее за всё время",
+  "Noch keine Monatsdaten.": "Пока нет данных за месяц.",
+  "Spannung": "Напряжение",
+  "Strom": "Ток",
+  "Letzte 30 Tage": "Последние 30 дней",
+  "Noch keine Statistik": "Пока нет статистики",
+  "Produktion je String, letzte 30 Tage": "Выработка по стрингам за последние 30 дней",
+  "Zählersprung (negativer Wert)": "Скачок показаний счётчика (отрицательное значение)"
+};
 const LOCALE = () => currentLocale;
 const LOADING = () => `<span class="loading"></span>${TT("Lade Daten …", "Loading data …")}`;
 
