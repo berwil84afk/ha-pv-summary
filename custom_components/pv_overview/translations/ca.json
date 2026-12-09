@@ -1,0 +1,290 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configura PV Summary",
+        "description": "Selecciona el sensor que informa de la potència FV actual (W o kW). A partir d'aquest es calculen l'energia i les estadístiques.",
+        "data": {
+          "name": "Nom",
+          "source_entity": "Sensor de potència FV",
+          "grid_power_entity": "Potència de xarxa (comptador)",
+          "grid_invert": "Inverteix el signe de la xarxa",
+          "house_power_entity": "Consum de casa (opcional)",
+          "threshold": "Llindar de temps de producció",
+          "initial_total": "Producció total inicial"
+        },
+        "data_description": {
+          "threshold": "El temps per sobre d'aquesta potència compta com a temps de producció.",
+          "initial_total": "Opcional: producció total prèvia de la instal·lació en kWh.",
+          "house_power_entity": "Només si tens un sensor que mesura realment el consum de casa. Si no, es calcula a partir de la FV, la bateria i la xarxa.",
+          "grid_power_entity": "Potència al comptador de xarxa: positiu = importació, negatiu = exportació. El consum de casa es calcula a partir d'aquest valor.",
+          "grid_invert": "Activa-ho si el comptador informa de valors positius quan exporta a la xarxa."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Ja existeix una configuració de PV Summary per a aquest sensor."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcions de PV Summary",
+        "data": {
+          "source_entity": "Sensor de potència FV",
+          "grid_power_entity": "Potència de xarxa (comptador)",
+          "grid_invert": "Inverteix el signe de la xarxa",
+          "house_power_entity": "Consum de casa (opcional)",
+          "threshold": "Llindar de temps de producció",
+          "price_import": "Preu de l'electricitat per kWh (opcional)",
+          "price_export": "Compensació d'excedents per kWh (opcional)",
+          "investment": "Cost de la instal·lació (opcional)"
+        },
+        "data_description": {
+          "house_power_entity": "Només si tens un sensor que mesura realment el consum de casa. Si no, es calcula a partir de la FV, la bateria i la xarxa.",
+          "grid_power_entity": "Potència al comptador de xarxa: positiu = importació, negatiu = exportació. El consum de casa es calcula a partir d'aquest valor.",
+          "grid_invert": "Activa-ho si el comptador informa de valors positius quan exporta a la xarxa.",
+          "price_import": "El que pagues per cada kWh de la xarxa, en la moneda configurada a Home Assistant. Juntament amb el comptador de xarxa crea els sensors d'estalvi.",
+          "price_export": "El que reps per cada kWh exportat. Deixa-ho buit o a 0 si no tens compensació d'excedents.",
+          "investment": "Per a l'amortització al tauler: quina part de la instal·lació ja s'ha amortitzat amb l'estalvi."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "power": {
+        "name": "Potència actual"
+      },
+      "total": {
+        "name": "Producció total"
+      },
+      "today": {
+        "name": "Producció avui"
+      },
+      "yesterday": {
+        "name": "Producció ahir"
+      },
+      "week": {
+        "name": "Producció aquesta setmana"
+      },
+      "month": {
+        "name": "Producció aquest mes"
+      },
+      "last_month": {
+        "name": "Producció el mes passat"
+      },
+      "year": {
+        "name": "Producció aquest any"
+      },
+      "max_power_today": {
+        "name": "Pic de potència avui"
+      },
+      "max_power_alltime": {
+        "name": "Rècord de potència"
+      },
+      "avg_power_today": {
+        "name": "Potència mitjana avui"
+      },
+      "production_time_today": {
+        "name": "Temps de producció avui"
+      },
+      "avg_daily_7": {
+        "name": "Producció diària mitjana 7 dies"
+      },
+      "avg_daily_30": {
+        "name": "Producció diària mitjana 30 dies"
+      },
+      "avg_daily_365": {
+        "name": "Producció diària mitjana 365 dies"
+      },
+      "avg_daily_total": {
+        "name": "Producció diària mitjana total"
+      },
+      "best_day": {
+        "name": "Millor dia"
+      },
+      "battery_soc": {
+        "name": "Nivell de bateria"
+      },
+      "battery_soc_combined": {
+        "name": "Nivell de bateria combinat"
+      },
+      "battery_voltage": {
+        "name": "Tensió de la bateria"
+      },
+      "battery_temperature": {
+        "name": "Temperatura de la bateria"
+      },
+      "battery_power": {
+        "name": "Potència de la bateria"
+      },
+      "battery_charge_power": {
+        "name": "Potència de càrrega de la bateria"
+      },
+      "battery_discharge_power": {
+        "name": "Potència de descàrrega de la bateria"
+      },
+      "battery_charged_today": {
+        "name": "Bateria carregada avui"
+      },
+      "battery_discharged_today": {
+        "name": "Bateria descarregada avui"
+      },
+      "battery_charged_total": {
+        "name": "Bateria carregada total"
+      },
+      "battery_discharged_total": {
+        "name": "Bateria descarregada total"
+      },
+      "house_power": {
+        "name": "Consum de casa"
+      },
+      "house_today": {
+        "name": "Consum de casa avui"
+      },
+      "house_total": {
+        "name": "Consum de casa total"
+      },
+      "grid_power": {
+        "name": "Potència de xarxa"
+      },
+      "string_power": {
+        "name": "Potència"
+      },
+      "string_today": {
+        "name": "Producció avui"
+      },
+      "string_total": {
+        "name": "Producció total"
+      },
+      "string_voltage": {
+        "name": "Tensió"
+      },
+      "string_current": {
+        "name": "Corrent"
+      },
+      "grid_import_today": {
+        "name": "Importació de xarxa avui"
+      },
+      "grid_export_today": {
+        "name": "Exportació a xarxa avui"
+      },
+      "grid_import_total": {
+        "name": "Importació de xarxa total"
+      },
+      "grid_export_total": {
+        "name": "Exportació a xarxa total"
+      },
+      "savings_today": {
+        "name": "Estalvi avui"
+      },
+      "savings_week": {
+        "name": "Estalvi aquesta setmana"
+      },
+      "savings_month": {
+        "name": "Estalvi aquest mes"
+      },
+      "savings_year": {
+        "name": "Estalvi aquest any"
+      },
+      "savings_total": {
+        "name": "Estalvi total"
+      }
+    }
+  },
+  "config_subentries": {
+    "battery": {
+      "entry_type": "Bateria",
+      "initiate_flow": {
+        "user": "Afegeix una bateria",
+        "reconfigure": "Edita la bateria"
+      },
+      "step": {
+        "user": {
+          "title": "Afegeix una bateria",
+          "data": {
+            "name": "Nom",
+            "battery_soc_entity": "Estat de càrrega (%)",
+            "battery_power_entity": "Potència de càrrega/descàrrega",
+            "battery_invert": "Inverteix el signe",
+            "battery_capacity": "Capacitat",
+            "battery_voltage_entity": "Tensió de la bateria",
+            "battery_temperature_entity": "Temperatura de la bateria"
+          },
+          "data_description": {
+            "battery_power_entity": "Un sol sensor amb signe: positiu = càrrega, negatiu = descàrrega.",
+            "battery_invert": "Activa-ho si el sensor informa de valors positius durant la descàrrega.",
+            "battery_capacity": "Opcional. Pondera l'estat de càrrega combinat quan tens diverses bateries."
+          }
+        },
+        "reconfigure": {
+          "title": "Edita la bateria",
+          "data": {
+            "name": "Nom",
+            "battery_soc_entity": "Estat de càrrega (%)",
+            "battery_power_entity": "Potència de càrrega/descàrrega",
+            "battery_invert": "Inverteix el signe",
+            "battery_capacity": "Capacitat",
+            "battery_voltage_entity": "Tensió de la bateria",
+            "battery_temperature_entity": "Temperatura de la bateria"
+          },
+          "data_description": {
+            "battery_power_entity": "Un sol sensor amb signe: positiu = càrrega, negatiu = descàrrega.",
+            "battery_invert": "Activa-ho si el sensor informa de valors positius durant la descàrrega.",
+            "battery_capacity": "Opcional. Pondera l'estat de càrrega combinat quan tens diverses bateries."
+          }
+        }
+      }
+    },
+    "string": {
+      "entry_type": "String FV",
+      "initiate_flow": {
+        "user": "Afegeix un string",
+        "reconfigure": "Edita l'string"
+      },
+      "step": {
+        "user": {
+          "title": "Afegeix un string",
+          "data": {
+            "name": "Nom",
+            "string_power_entity": "Potència de l'string",
+            "string_voltage_entity": "Tensió (opcional)",
+            "string_current_entity": "Corrent (opcional)",
+            "string_modules": "Nombre de mòduls",
+            "string_color": "Color dels mòduls"
+          },
+          "data_description": {
+            "string_power_entity": "Sensor amb la potència actual d'aquest string en W o kW.",
+            "string_modules": "Quants mòduls té aquest string. La vista de mòduls de la pestanya Strings mostra tantes rajoles, cadascuna amb la seva part de la potència.",
+            "string_color": "Aspecte dels mòduls a la vista de mòduls de la pestanya Strings."
+          }
+        },
+        "reconfigure": {
+          "title": "Edita l'string",
+          "data": {
+            "name": "Nom",
+            "string_power_entity": "Potència de l'string",
+            "string_voltage_entity": "Tensió (opcional)",
+            "string_current_entity": "Corrent (opcional)",
+            "string_modules": "Nombre de mòduls",
+            "string_color": "Color dels mòduls"
+          },
+          "data_description": {
+            "string_power_entity": "Sensor amb la potència actual d'aquest string en W o kW.",
+            "string_modules": "Quants mòduls té aquest string. La vista de mòduls de la pestanya Strings mostra tantes rajoles, cadascuna amb la seva part de la potència.",
+            "string_color": "Aspecte dels mòduls a la vista de mòduls de la pestanya Strings."
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "string_color": {
+      "options": {
+        "blue": "Blau",
+        "black": "Negre integral (Full Black)"
+      }
+    }
+  }
+}

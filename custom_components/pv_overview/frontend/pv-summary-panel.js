@@ -1503,7 +1503,7 @@ class PVSummaryPanel extends HTMLElement {
     const allLoaded = Object.keys(this._yearDays).some((k) => k === `${prefix}${year - 1}`) || month > 0;
     const prevDisabled = firstKnown !== null && allLoaded && new Date(year, month, 1).getTime() <= startOfDay(firstKnown);
     const nextDisabled = new Date(year, month + 1, 1) > now;
-    const names = TT(["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"], ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]);
+    const names = TT(["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"], { ru: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"], ca: ["Dl", "Dt", "Dc", "Dj", "Dv", "Ds", "Dg"] });
     let cells = names.map((n) => `<span class="calh">${n}</span>`).join("");
     for (let i = 0; i < (new Date(year, month, 1).getDay() + 6) % 7; i++) cells += "<span></span>";
     const sel = startOfDay(this._dayStart);
@@ -1887,7 +1887,7 @@ class PVSummaryPanel extends HTMLElement {
     const steps = this._hass?.themes?.darkMode ? ["#27500a", "#3b6d11", "#639922", "#97c459", "#c0dd97"] : ["#c0dd97", "#97c459", "#639922", "#3b6d11", "#27500a"];
     const color = (v) => v === undefined ? "var(--divider-color, rgba(0,0,0,.12))" : v < 0 ? "#e24b4a" : v === 0 || best <= 0 ? "var(--secondary-background-color, rgba(0,0,0,.06))" : steps[Math.min(4, Math.floor((v / best) * 5))];
     let svg = "";
-    if (weeks) TT(["Mo", "Mi", "Fr"], ["Mon", "Wed", "Fri"], ["Пн", "Ср", "Пт"]).forEach((w, i) => { svg += `<text x="0" y="${(T + i * 2 * (cs + g) + cs - 1).toFixed(1)}">${w}</text>`; });
+    if (weeks) TT(["Mo", "Mi", "Fr"], ["Mon", "Wed", "Fri"], { ru: ["Пн", "Ср", "Пт"], ca: ["Dl", "Dc", "Dv"] }).forEach((w, i) => { svg += `<text x="0" y="${(T + i * 2 * (cs + g) + cs - 1).toFixed(1)}">${w}</text>`; });
     else [1, 10, 20, 31].forEach((dd) => { svg += `<text x="${(L + (dd - 1) * (cs + g) + cs / 2).toFixed(1)}" y="10" text-anchor="middle">${dd}</text>`; });
     let bestDone = false;
     for (let i = 0; i < n; i++) {
@@ -2405,13 +2405,20 @@ class PVSummaryPanel extends HTMLElement {
 // ------------------------------------------------------------------ Hilfsfunktionen
 
 let currentLocale = "de";
-// Texte nach der Sprache von Home Assistant: Deutsch, Russisch, sonst Englisch.
-// Russisch kommt aus dem dritten Argument oder aus dem Wörterbuch RU (Schlüssel = deutscher Text);
-// fehlt beides, gilt Englisch.
-const TT = (de, en, ru) => {
+// Texte nach der Sprache von Home Assistant: Deutsch, Russisch, Katalanisch, sonst Englisch.
+// Zusätzliche Sprachen kommen aus dem dritten Argument (String/Array für Russisch oder Objekt { ru, ca })
+// oder aus den Wörterbüchern RU / CA (Schlüssel = deutscher Text); fehlt beides, gilt Englisch.
+const TT = (de, en, extra) => {
   const lang = currentLocale.toLowerCase();
   if (lang.startsWith("de")) return de;
-  if (lang.startsWith("ru")) return ru ?? (typeof de === "string" && Object.hasOwn(RU, de) ? RU[de] : en);
+  if (lang.startsWith("ru")) {
+    const val = extra && typeof extra === "object" && !Array.isArray(extra) ? extra.ru : extra;
+    return val ?? (typeof de === "string" && Object.hasOwn(RU, de) ? RU[de] : en);
+  }
+  if (lang.startsWith("ca")) {
+    const val = extra && typeof extra === "object" && !Array.isArray(extra) ? extra.ca : undefined;
+    return val ?? (typeof de === "string" && Object.hasOwn(CA, de) ? CA[de] : en);
+  }
   return en;
 };
 
@@ -2594,6 +2601,188 @@ const RU = {
   "Noch keine Statistik": "Пока нет статистики",
   "Produktion je String, letzte 30 Tage": "Выработка по стрингам за последние 30 дней",
   "Zählersprung (negativer Wert)": "Скачок показаний счётчика (отрицательное значение)"
+};
+
+// Katalanische Übersetzung des Panels
+const CA = {
+  "Lade Daten …": "Carregant dades …",
+  "PV Summary konnte nicht geladen werden": "No s'ha pogut carregar PV Summary",
+  "Noch keine PV-Anlage eingerichtet.": "Encara no s'ha configurat cap instal·lació FV.",
+  "(bis jetzt)": "(fins ara)",
+  "PV-Erzeugung": "Producció FV",
+  "selbst genutzt": "autoconsumit",
+  "eingespeist": "exportat",
+  "Eigenverbrauch": "Autoconsum",
+  "Prozentpunkte ggü. Ø": "punts resp. a la mitjana",
+  "erster Tag, unvollständig": "primer dia, incomplet",
+  "Hausverbrauch": "Consum de casa",
+  "ggü. Ø": "resp. a la mitjana",
+  "aus PV / Akku": "de FV / bateria",
+  "aus dem Netz": "de la xarxa",
+  "Autarkie": "Autosuficiència",
+  "Eigenverbrauch, letzte 30 Tage": "Autoconsum, darrers 30 dies",
+  "Hausverbrauch, letzte 30 Tage": "Consum de casa, darrers 30 dies",
+  "Haus": "Casa",
+  "Noch keine Tageswerte für Erzeugung und Einspeisung.": "Encara no hi ha valors diaris de producció i exportació.",
+  "Noch keine Tageswerte für den Hausverbrauch.": "Encara no hi ha valors diaris de consum de casa.",
+  "Daten seit": "Dades des del",
+  "nur volle Tage": "només dies complets",
+  "Ø Eigenverbrauch": "Mitj. autoconsum",
+  "Ø eingespeist": "Mitj. exportat",
+  "zusammen": "en total",
+  "Ø Haus": "Mitj. casa",
+  "Schließen": "Tanca",
+  "Verlauf öffnen": "Obre l'historial",
+  "Balken = 100 % der PV-Erzeugung des Tages": "barra = 100 % de la producció FV del dia",
+  "Balkenhöhe = PV-Erzeugung": "alçada de la barra = producció FV",
+  "gestrichelt = Ø": "discontínua = mitjana",
+  "blass = erster Tag (unvollständig)": "tènue = primer dia (incomplet)",
+  "heute heller": "avui més clar",
+  "gestrichelt = Ø Haus": "discontínua = mitjana casa",
+  "schraffiert = erster Tag (unvollständig)": "ratllat = primer dia (incomplet)",
+  "Leistung je String": "Potència per string",
+  "Ertrag je String": "Rendiment per string",
+  "Produktion je String, 30 Tage": "Producció per string, 30 dies",
+  "Anteil am Gesamtertrag": "Quota del rendiment total",
+  "Module": "Mòduls",
+  "Energiefluss jetzt": "Flux d'energia ara",
+  "Kennzahlen": "Indicadors clau",
+  "Leistung heute": "Potència avui",
+  "Produktion der letzten 30 Tage": "Producció, darrers 30 dies",
+  "Zeiträume": "Períodes",
+  "Akkus": "Bateries",
+  "Durchschnitt und Rekorde": "Mitjanes i rècords",
+  "Produktion der letzten 12 Monate": "Producció, darrers 12 mesos",
+  "Produktion im Jahr": "Producció anual",
+  "Ziehen zum Verschieben": "Arrossega per moure",
+  "halbe Breite": "mitja amplada",
+  "volle Breite": "amplada completa",
+  "Nach vorne": "Mou amunt",
+  "Nach hinten": "Mou avall",
+  "Einblenden": "Mostra",
+  "Ausblenden": "Amaga",
+  "Alle Karten dieses Tabs auf die Standardansicht zurücksetzen?": "Vols restablir totes les targetes d'aquesta pestanya a la vista predeterminada?",
+  "Leistung": "Potència",
+  "lädt": "carregant",
+  "entlädt": "descarregant",
+  "Akku": "Bateria",
+  "Bezug": "importació",
+  "Einspeisung": "exportació",
+  "Netz": "Xarxa",
+  "produziert": "produint",
+  "ruht": "en repòs",
+  "kWh/Tag": "kWh/dia",
+  "Übersicht": "Resum",
+  "Standardansicht": "Vista predeterminada",
+  "Abbrechen": "Cancel·la",
+  "Fertig": "Fet",
+  "Karten anordnen und ausblenden": "Ordena i amaga targetes",
+  "Anpassen": "Personalitza",
+  "Haus/Netz": "Casa/Xarxa",
+  "Netz bzw. Hausverbrauch nicht eingerichtet": "Comptador de xarxa o consum de casa no configurat",
+  "ggü. Ø 30 Tage": "resp. a la mitj. de 30 dies",
+  "Haus heute": "Casa avui",
+  "Verbrauch · 30 Tage ›": "Consum · 30 dies ›",
+  "Hausverbrauch der letzten 30 Tage": "Consum de casa, darrers 30 dies",
+  "Diese Woche": "Aquesta setmana",
+  "gespart": "estalviats",
+  "Heute": "Avui",
+  "Gestern": "Ahir",
+  "Bester Tag ": "Millor dia ",
+  "Spitze heute": "Pic avui",
+  "um ": "a les ",
+  "Ø Leistung": "Potència mitjana",
+  "während der Produktion": "durant la producció",
+  "Laufzeit heute": "Temps actiu avui",
+  "über": "per sobre de",
+  "Autarkie heute": "Autosuficiència avui",
+  "Eigenverbrauch heute": "Autoconsum avui",
+  "30 Tage ›": "30 dies ›",
+  "Eigenverbrauch und Einspeisung der letzten 30 Tage": "Autoconsum i exportació, darrers 30 dies",
+  "Ertragsprognose aus dem Energie-Dashboard": "Previsió de producció del tauler d'energia",
+  "Prognose": "Previsió",
+  "heute": "avui",
+  "am": "el",
+  "Jeder Punkt ist der Durchschnitt über 5 Minuten": "Cada punt és la mitjana de 5 minuts",
+  "Ø je 5 Minuten": "Mitjana de 5 min",
+  "Linien": "Línies",
+  "Gestapelt": "Apilat",
+  "Mit eingeblendetem Haus, Akku oder Netz wird immer der ganze Tag gezeigt": "Quan es mostra casa, bateria o xarxa es mostra sempre el dia sencer",
+  "Nur der Zeitraum mit Sonne bzw. Leistung": "Només el període amb sol o potència",
+  "Tag": "Dia",
+  "Ganzer Tag, 0 bis 24 Uhr": "Dia sencer, de 0 a 24 h",
+  "Zoom zurücksetzen": "Restableix el zoom",
+  "Vortag": "Dia anterior",
+  "Tag im Kalender wählen": "Tria un dia al calendari",
+  "Nächster Tag": "Dia següent",
+  "Noch keine Verlaufsdaten für heute.": "Encara no hi ha historial per a avui.",
+  "Keine Daten vorhanden.": "No hi ha dades disponibles.",
+  "Alle Linien ausgeblendet.": "Totes les línies amagades.",
+  "Kalender": "Calendari",
+  "Farbe = Ertrag des Tages": "Color = producció del dia",
+  "Strg + Mausrad zum Zoomen": "Ctrl + roda del ratolí per fer zoom",
+  "Summe": "Total",
+  " Uhr": "",
+  "Ø 5 min": "Mitj. 5 min",
+  "Produktion im": "Producció:",
+  "30 Tage": "30 dies",
+  "Monat": "Mes",
+  "Vormonat": "Mes anterior",
+  "Nächster Monat": "Mes següent",
+  "Statistiken werden gesammelt. Nach dem ersten vollen Tag erscheinen hier Balken.": "S'estan recollint estadístiques. Les barres apareixeran després del primer dia complet.",
+  "geschätzt, inklusive Startwert vor der Einrichtung": "estimat, incloent-hi la producció prèvia a la configuració",
+  "Balken = Anteil an der Hochrechnung aus Ø 30 Tage": "Barra = proporció de la projecció segons la mitjana de 30 dies",
+  "Dieser Monat": "Aquest mes",
+  "Dieses Jahr": "Aquest any",
+  "Letzter Monat": "Mes passat",
+  "Gesamt": "Total",
+  "abbezahlt": "amortitzat",
+  "Gewinn": "benefici",
+  "voraussichtlich": "previst",
+  "Amortisation von": "Amortització de",
+  "Kapazität": "capacitat",
+  "Geladen heute (alle)": "Carregat avui (totes)",
+  "Geladen heute": "Carregat avui",
+  "Entladen heute (alle)": "Descarregat avui (totes)",
+  "Entladen heute": "Descarregat avui",
+  "Gemeinsam": "Combinat",
+  "Vorjahr": "Any anterior",
+  "Nächstes Jahr": "Any següent",
+  "je Tag": "per dia",
+  "weniger": "menys",
+  "mehr": "més",
+  "bester Tag": "millor dia",
+  "Produktion": "Producció",
+  "Hellstes Modul = 100 %": "Mòdul més brillant = 100 %",
+  "rel. zum stärksten": "rel. al més potent",
+  "Jeder String zu seinem Tageshöchstwert": "Cada string respecte al seu pic diari",
+  "je String eigenes Max.": "màx. propi per string",
+  "Höchster Wert eines Moduls am ganzen Tag = 100 %": "Valor màxim d'un mòdul en tot el dia = 100 %",
+  "zum Tagesmaximum": "al màxim del dia",
+  "Jetzt": "Ara",
+  "Anordnen": "Disposa",
+  "Drehen": "Gira",
+  "Tag abspielen": "Reprodueix el dia",
+  "Tempo beim Abspielen": "Velocitat de reproducció",
+  "live": "en directe",
+  "Helligkeit je String zum Tageshöchstwert": "Brillantor de cada string respecte al seu pic diari",
+  "Helligkeit zum Tagesmaximum": "Brillantor respecte al màxim del dia",
+  "Helligkeit relativ zum stärksten Modul": "Brillantor relativa al mòdul més potent",
+  "Strings": "Strings",
+  "String": "String",
+  "Bester Tag": "Millor dia",
+  "Leistungsrekord": "Rècord de potència",
+  "Ø 7 Tage": "Mitj. 7 dies",
+  "Ø 30 Tage": "Mitj. 30 dies",
+  "Ø 365 Tage": "Mitj. 365 dies",
+  "Ø gesamt": "Mitj. total",
+  "Noch keine Monatsdaten.": "Encara no hi ha dades mensuals.",
+  "Spannung": "Tensió",
+  "Strom": "Corrent",
+  "Letzte 30 Tage": "Darrers 30 dies",
+  "Noch keine Statistik": "Encara no hi ha estadístiques",
+  "Produktion je String, letzte 30 Tage": "Producció per string, darrers 30 dies",
+  "Zählersprung (negativer Wert)": "salt del comptador (valor negatiu)"
 };
 const LOCALE = () => currentLocale;
 const LOADING = () => `<span class="loading"></span>${TT("Lade Daten …", "Loading data …")}`;
