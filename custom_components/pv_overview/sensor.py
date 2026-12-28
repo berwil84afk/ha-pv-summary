@@ -361,14 +361,15 @@ MIRROR_STRING_CURRENT = PVMirrorDescription(
 )
 
 
-def _device_info(entry: PVConfigEntry, tracker: PVTracker) -> DeviceInfo:
-    return DeviceInfo(
-        identifiers={(DOMAIN, entry.entry_id)},
-        name=entry.title,
-        manufacturer="PV Summary",
-        model=tracker.source_entity,
-        entry_type=DeviceEntryType.SERVICE,
-    )
+def _device_fields(entry: PVConfigEntry, tracker: PVTracker) -> dict[str, Any]:
+    """Angaben zum Anlagen-Gerät als dict, denn DeviceInfo lässt sich ab HA 2027.12 nicht mehr entpacken."""
+    return {
+        "identifiers": {(DOMAIN, entry.entry_id)},
+        "name": entry.title,
+        "manufacturer": "PV Summary",
+        "model": tracker.source_entity,
+        "entry_type": DeviceEntryType.SERVICE,
+    }
 
 
 def _sub_device_info(entry: PVConfigEntry, sub_id: str, title: str, model: str, via: dict[str, Any]) -> DeviceInfo:
@@ -389,7 +390,7 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     tracker = entry.runtime_data
-    main_device = _device_info(entry, tracker)
+    main_device = DeviceInfo(**_device_fields(entry, tracker))
     descriptions: list[PVSensorDescription] = list(SENSORS)
     if tracker.has_battery_power:
         descriptions += BATTERY_SENSORS
@@ -410,7 +411,9 @@ async def async_setup_entry(
     # anlegen, damit seine Geräte-ID für via_device_id feststeht.
     via: dict[str, Any] = {"via_device": (DOMAIN, entry.entry_id)}
     if _VIA_DEVICE_ID and (tracker.batteries or tracker.strings):
-        main = dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, **main_device)
+        main = dr.async_get(hass).async_get_or_create(
+            config_entry_id=entry.entry_id, **_device_fields(entry, tracker)
+        )
         via = {"via_device_id": main.id}
     for battery in tracker.batteries.values():
         prefix = f"{entry.entry_id}_{battery.sub_id}_"
