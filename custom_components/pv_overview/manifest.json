@@ -2,6 +2,7 @@
   "domain": "pv_overview",
   "name": "PV Summary",
   "after_dependencies": ["history", "recorder"],
+  "categories": ["energy.solar_batteries"],
   "codeowners": ["@berwil84afk"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "panel_custom", "websocket_api"],
