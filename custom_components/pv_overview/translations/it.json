@@ -1,0 +1,290 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configura PV Summary",
+        "description": "Seleziona il sensore che riporta la potenza FV attuale (W o kW). Da esso si calcolano energia e statistiche.",
+        "data": {
+          "name": "Nome",
+          "source_entity": "Sensore potenza FV",
+          "grid_power_entity": "Potenza rete (contatore)",
+          "grid_invert": "Inverti segno rete",
+          "house_power_entity": "Consumo casa (facoltativo)",
+          "threshold": "Soglia tempo di produzione",
+          "initial_total": "Produzione totale iniziale"
+        },
+        "data_description": {
+          "threshold": "Il tempo sopra questa potenza conta come tempo di produzione.",
+          "initial_total": "Facoltativo: produzione totale precedente dell’impianto in kWh.",
+          "house_power_entity": "Solo se hai un sensore che misura davvero il consumo casa. Altrimenti viene calcolato da FV, batteria e rete.",
+          "grid_power_entity": "Potenza al contatore di rete: positivo = importazione, negativo = esportazione. Da essa si calcola il consumo casa.",
+          "grid_invert": "Attiva se il contatore riporta valori positivi durante l’esportazione."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Esiste già un PV Summary per questo sensore."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opzioni PV Summary",
+        "data": {
+          "source_entity": "Sensore potenza FV",
+          "grid_power_entity": "Potenza rete (contatore)",
+          "grid_invert": "Inverti segno rete",
+          "house_power_entity": "Consumo casa (facoltativo)",
+          "threshold": "Soglia tempo di produzione",
+          "price_import": "Prezzo energia elettrica per kWh (facoltativo)",
+          "price_export": "Tariffa di immissione per kWh (facoltativo)",
+          "investment": "Costo dell’impianto (facoltativo)"
+        },
+        "data_description": {
+          "house_power_entity": "Solo se hai un sensore che misura davvero il consumo casa. Altrimenti viene calcolato da FV, batteria e rete.",
+          "grid_power_entity": "Potenza al contatore di rete: positivo = importazione, negativo = esportazione. Da essa si calcola il consumo casa.",
+          "grid_invert": "Attiva se il contatore riporta valori positivi durante l’esportazione.",
+          "price_import": "Quanto paghi per un kWh dalla rete, nella valuta impostata in Home Assistant. Insieme al contatore di rete crea i sensori di risparmio.",
+          "price_export": "Quanto ricevi per un kWh esportato. Lascia vuoto o 0 se non ricevi una tariffa di immissione.",
+          "investment": "Per il rientro nella dashboard: quanta parte dell’impianto è già ripagata dai risparmi."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "power": {
+        "name": "Potenza attuale"
+      },
+      "total": {
+        "name": "Produzione totale"
+      },
+      "today": {
+        "name": "Produzione oggi"
+      },
+      "yesterday": {
+        "name": "Produzione ieri"
+      },
+      "week": {
+        "name": "Produzione questa settimana"
+      },
+      "month": {
+        "name": "Produzione questo mese"
+      },
+      "last_month": {
+        "name": "Produzione mese scorso"
+      },
+      "year": {
+        "name": "Produzione quest’anno"
+      },
+      "max_power_today": {
+        "name": "Potenza di picco oggi"
+      },
+      "max_power_alltime": {
+        "name": "Record potenza di picco"
+      },
+      "avg_power_today": {
+        "name": "Potenza media oggi"
+      },
+      "production_time_today": {
+        "name": "Tempo di produzione oggi"
+      },
+      "avg_daily_7": {
+        "name": "Produzione giornaliera media 7 giorni"
+      },
+      "avg_daily_30": {
+        "name": "Produzione giornaliera media 30 giorni"
+      },
+      "avg_daily_365": {
+        "name": "Produzione giornaliera media 365 giorni"
+      },
+      "avg_daily_total": {
+        "name": "Produzione giornaliera media complessiva"
+      },
+      "best_day": {
+        "name": "Giorno migliore"
+      },
+      "battery_soc": {
+        "name": "Livello batteria"
+      },
+      "battery_soc_combined": {
+        "name": "Livello batteria combinato"
+      },
+      "battery_voltage": {
+        "name": "Tensione batteria"
+      },
+      "battery_temperature": {
+        "name": "Temperatura batteria"
+      },
+      "battery_power": {
+        "name": "Potenza batteria"
+      },
+      "battery_charge_power": {
+        "name": "Potenza di carica batteria"
+      },
+      "battery_discharge_power": {
+        "name": "Potenza di scarica batteria"
+      },
+      "battery_charged_today": {
+        "name": "Batteria caricata oggi"
+      },
+      "battery_discharged_today": {
+        "name": "Batteria scaricata oggi"
+      },
+      "battery_charged_total": {
+        "name": "Batteria caricata totale"
+      },
+      "battery_discharged_total": {
+        "name": "Batteria scaricata totale"
+      },
+      "house_power": {
+        "name": "Consumo casa"
+      },
+      "house_today": {
+        "name": "Consumo casa oggi"
+      },
+      "house_total": {
+        "name": "Consumo casa totale"
+      },
+      "grid_power": {
+        "name": "Potenza rete"
+      },
+      "string_power": {
+        "name": "Potenza"
+      },
+      "string_today": {
+        "name": "Produzione oggi"
+      },
+      "string_total": {
+        "name": "Produzione totale"
+      },
+      "string_voltage": {
+        "name": "Tensione"
+      },
+      "string_current": {
+        "name": "Corrente"
+      },
+      "grid_import_today": {
+        "name": "Importazione da rete oggi"
+      },
+      "grid_export_today": {
+        "name": "Esportazione in rete oggi"
+      },
+      "grid_import_total": {
+        "name": "Importazione da rete totale"
+      },
+      "grid_export_total": {
+        "name": "Esportazione in rete totale"
+      },
+      "savings_today": {
+        "name": "Risparmi oggi"
+      },
+      "savings_week": {
+        "name": "Risparmi questa settimana"
+      },
+      "savings_month": {
+        "name": "Risparmi questo mese"
+      },
+      "savings_year": {
+        "name": "Risparmi quest’anno"
+      },
+      "savings_total": {
+        "name": "Risparmi totali"
+      }
+    }
+  },
+  "config_subentries": {
+    "battery": {
+      "entry_type": "Batteria",
+      "initiate_flow": {
+        "user": "Aggiungi batteria",
+        "reconfigure": "Modifica batteria"
+      },
+      "step": {
+        "user": {
+          "title": "Aggiungi batteria",
+          "data": {
+            "name": "Nome",
+            "battery_soc_entity": "Stato di carica (%)",
+            "battery_power_entity": "Potenza carica/scarica",
+            "battery_invert": "Inverti segno",
+            "battery_capacity": "Capacità",
+            "battery_voltage_entity": "Tensione batteria",
+            "battery_temperature_entity": "Temperatura batteria"
+          },
+          "data_description": {
+            "battery_power_entity": "Un sensore con segno: positivo = in carica, negativo = in scarica.",
+            "battery_invert": "Attiva se il sensore riporta valori positivi durante la scarica.",
+            "battery_capacity": "Facoltativo. Pesa lo stato di carica combinato quando hai più batterie."
+          }
+        },
+        "reconfigure": {
+          "title": "Modifica batteria",
+          "data": {
+            "name": "Nome",
+            "battery_soc_entity": "Stato di carica (%)",
+            "battery_power_entity": "Potenza carica/scarica",
+            "battery_invert": "Inverti segno",
+            "battery_capacity": "Capacità",
+            "battery_voltage_entity": "Tensione batteria",
+            "battery_temperature_entity": "Temperatura batteria"
+          },
+          "data_description": {
+            "battery_power_entity": "Un sensore con segno: positivo = in carica, negativo = in scarica.",
+            "battery_invert": "Attiva se il sensore riporta valori positivi durante la scarica.",
+            "battery_capacity": "Facoltativo. Pesa lo stato di carica combinato quando hai più batterie."
+          }
+        }
+      }
+    },
+    "string": {
+      "entry_type": "Stringa FV",
+      "initiate_flow": {
+        "user": "Aggiungi stringa",
+        "reconfigure": "Modifica stringa"
+      },
+      "step": {
+        "user": {
+          "title": "Aggiungi stringa",
+          "data": {
+            "name": "Nome",
+            "string_power_entity": "Potenza stringa",
+            "string_voltage_entity": "Tensione (facoltativo)",
+            "string_current_entity": "Corrente (facoltativo)",
+            "string_modules": "Numero di moduli",
+            "string_color": "Colore moduli"
+          },
+          "data_description": {
+            "string_power_entity": "Sensore con la potenza attuale di questa stringa in W o kW.",
+            "string_modules": "Quanti moduli ha questa stringa. La vista moduli nella scheda Stringhe mostra altrettanti riquadri, ciascuno con la sua quota di potenza.",
+            "string_color": "Aspetto dei moduli nella vista moduli della scheda Stringhe."
+          }
+        },
+        "reconfigure": {
+          "title": "Modifica stringa",
+          "data": {
+            "name": "Nome",
+            "string_power_entity": "Potenza stringa",
+            "string_voltage_entity": "Tensione (facoltativo)",
+            "string_current_entity": "Corrente (facoltativo)",
+            "string_modules": "Numero di moduli",
+            "string_color": "Colore moduli"
+          },
+          "data_description": {
+            "string_power_entity": "Sensore con la potenza attuale di questa stringa in W o kW.",
+            "string_modules": "Quanti moduli ha questa stringa. La vista moduli nella scheda Stringhe mostra altrettanti riquadri, ciascuno con la sua quota di potenza.",
+            "string_color": "Aspetto dei moduli nella vista moduli della scheda Stringhe."
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "string_color": {
+      "options": {
+        "blue": "Blu",
+        "black": "Totalmente nero"
+      }
+    }
+  }
+}

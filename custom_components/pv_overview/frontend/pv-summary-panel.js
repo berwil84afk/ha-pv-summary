@@ -1503,7 +1503,7 @@ class PVSummaryPanel extends HTMLElement {
     const allLoaded = Object.keys(this._yearDays).some((k) => k === `${prefix}${year - 1}`) || month > 0;
     const prevDisabled = firstKnown !== null && allLoaded && new Date(year, month, 1).getTime() <= startOfDay(firstKnown);
     const nextDisabled = new Date(year, month + 1, 1) > now;
-    const names = TT(["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"], { ru: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"], ca: ["Dl", "Dt", "Dc", "Dj", "Dv", "Ds", "Dg"] });
+    const names = TT(["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"], { ru: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"], ca: ["Dl", "Dt", "Dc", "Dj", "Dv", "Ds", "Dg"], it: ["lun", "mar", "mer", "gio", "ven", "sab", "dom"] });
     let cells = names.map((n) => `<span class="calh">${n}</span>`).join("");
     for (let i = 0; i < (new Date(year, month, 1).getDay() + 6) % 7; i++) cells += "<span></span>";
     const sel = startOfDay(this._dayStart);
@@ -1887,7 +1887,7 @@ class PVSummaryPanel extends HTMLElement {
     const steps = this._hass?.themes?.darkMode ? ["#27500a", "#3b6d11", "#639922", "#97c459", "#c0dd97"] : ["#c0dd97", "#97c459", "#639922", "#3b6d11", "#27500a"];
     const color = (v) => v === undefined ? "var(--divider-color, rgba(0,0,0,.12))" : v < 0 ? "#e24b4a" : v === 0 || best <= 0 ? "var(--secondary-background-color, rgba(0,0,0,.06))" : steps[Math.min(4, Math.floor((v / best) * 5))];
     let svg = "";
-    if (weeks) TT(["Mo", "Mi", "Fr"], ["Mon", "Wed", "Fri"], { ru: ["Пн", "Ср", "Пт"], ca: ["Dl", "Dc", "Dv"] }).forEach((w, i) => { svg += `<text x="0" y="${(T + i * 2 * (cs + g) + cs - 1).toFixed(1)}">${w}</text>`; });
+    if (weeks) TT(["Mo", "Mi", "Fr"], ["Mon", "Wed", "Fri"], { ru: ["Пн", "Ср", "Пт"], ca: ["Dl", "Dc", "Dv"], it: ["lun", "mer", "ven"] }).forEach((w, i) => { svg += `<text x="0" y="${(T + i * 2 * (cs + g) + cs - 1).toFixed(1)}">${w}</text>`; });
     else [1, 10, 20, 31].forEach((dd) => { svg += `<text x="${(L + (dd - 1) * (cs + g) + cs / 2).toFixed(1)}" y="10" text-anchor="middle">${dd}</text>`; });
     let bestDone = false;
     for (let i = 0; i < n; i++) {
@@ -2405,15 +2405,19 @@ class PVSummaryPanel extends HTMLElement {
 // ------------------------------------------------------------------ Hilfsfunktionen
 
 let currentLocale = "de";
-// Texte nach der Sprache von Home Assistant: Deutsch, Russisch, Katalanisch, sonst Englisch.
-// Zusätzliche Sprachen kommen aus dem dritten Argument (String/Array für Russisch oder Objekt { ru, ca })
-// oder aus den Wörterbüchern RU / CA (Schlüssel = deutscher Text); fehlt beides, gilt Englisch.
+// Texte nach der Sprache von Home Assistant: Deutsch, Russisch, Katalanisch, Italienisch, sonst Englisch.
+// Zusätzliche Sprachen kommen aus dem dritten Argument (String/Array für Russisch oder Objekt { ru, ca, it })
+// oder aus den Wörterbüchern RU / CA / IT (Schlüssel = deutscher Text); fehlt beides, gilt Englisch.
 const TT = (de, en, extra) => {
   const lang = currentLocale.toLowerCase();
   if (lang.startsWith("de")) return de;
   if (lang.startsWith("ru")) {
     const val = extra && typeof extra === "object" && !Array.isArray(extra) ? extra.ru : extra;
     return val ?? (typeof de === "string" && Object.hasOwn(RU, de) ? RU[de] : en);
+  }
+  if (lang.startsWith("it")) {
+    const val = extra && typeof extra === "object" && !Array.isArray(extra) ? extra.it : undefined;
+    return val ?? (typeof de === "string" && Object.hasOwn(IT, de) ? IT[de] : en);
   }
   if (lang.startsWith("ca")) {
     const val = extra && typeof extra === "object" && !Array.isArray(extra) ? extra.ca : undefined;
@@ -2604,6 +2608,188 @@ const RU = {
 };
 
 // Katalanische Übersetzung des Panels
+// Italienische Übersetzung des Panels, beigesteuert von joshuatree73 (Issue #6)
+const IT = {
+  "Lade Daten …": "Caricamento dati …",
+  "PV Summary konnte nicht geladen werden": "Impossibile caricare PV Summary",
+  "Noch keine PV-Anlage eingerichtet.": "Nessun impianto FV configurato.",
+  "(bis jetzt)": "(finora)",
+  "PV-Erzeugung": "Produzione FV",
+  "selbst genutzt": "autoconsumato",
+  "eingespeist": "esportato",
+  "Eigenverbrauch": "Autoconsumo",
+  "Prozentpunkte ggü. Ø": "punti vs. media",
+  "erster Tag, unvollständig": "primo giorno, incompleto",
+  "Hausverbrauch": "Consumo casa",
+  "ggü. Ø": "vs. media",
+  "aus PV / Akku": "da FV / batteria",
+  "aus dem Netz": "dalla rete",
+  "Autarkie": "Autosufficienza",
+  "Eigenverbrauch, letzte 30 Tage": "Autoconsumo, ultimi 30 giorni",
+  "Hausverbrauch, letzte 30 Tage": "Consumo casa, ultimi 30 giorni",
+  "Haus": "Casa",
+  "Noch keine Tageswerte für Erzeugung und Einspeisung.": "Ancora nessun valore giornaliero per produzione ed esportazione.",
+  "Noch keine Tageswerte für den Hausverbrauch.": "Ancora nessun valore giornaliero per il consumo casa.",
+  "Daten seit": "Dati dal",
+  "nur volle Tage": "solo giorni interi",
+  "Ø Eigenverbrauch": "Autoconsumo medio",
+  "Ø eingespeist": "Esportazione media",
+  "zusammen": "in totale",
+  "Ø Haus": "Consumo casa medio",
+  "Schließen": "Chiudi",
+  "Verlauf öffnen": "Apri storico",
+  "Balken = 100 % der PV-Erzeugung des Tages": "barra = 100 % della produzione FV del giorno",
+  "Balkenhöhe = PV-Erzeugung": "altezza barra = produzione FV",
+  "gestrichelt = Ø": "tratteggio = media",
+  "blass = erster Tag (unvollständig)": "attenuato = primo giorno (incompleto)",
+  "heute heller": "oggi più chiaro",
+  "gestrichelt = Ø Haus": "tratteggio = media casa",
+  "schraffiert = erster Tag (unvollständig)": "tratteggiato = primo giorno (incompleto)",
+  "Leistung je String": "Potenza per stringa",
+  "Ertrag je String": "Produzione per stringa",
+  "Produktion je String, 30 Tage": "Produzione per stringa, 30 giorni",
+  "Anteil am Gesamtertrag": "Quota della produzione totale",
+  "Module": "moduli",
+  "Energiefluss jetzt": "Flusso di energia ora",
+  "Kennzahlen": "Valori chiave",
+  "Leistung heute": "Potenza oggi",
+  "Produktion der letzten 30 Tage": "Produzione, ultimi 30 giorni",
+  "Zeiträume": "Periodi",
+  "Akkus": "Batterie",
+  "Durchschnitt und Rekorde": "Medie e record",
+  "Produktion der letzten 12 Monate": "Produzione, ultimi 12 mesi",
+  "Produktion im Jahr": "Produzione per anno",
+  "Ziehen zum Verschieben": "Trascina per spostare",
+  "halbe Breite": "mezza larghezza",
+  "volle Breite": "larghezza intera",
+  "Nach vorne": "Sposta su",
+  "Nach hinten": "Sposta giù",
+  "Einblenden": "Mostra",
+  "Ausblenden": "Nascondi",
+  "Alle Karten dieses Tabs auf die Standardansicht zurücksetzen?": "Ripristinare tutte le schede di questa scheda alla vista predefinita?",
+  "Leistung": "Potenza",
+  "lädt": "in carica",
+  "entlädt": "in scarica",
+  "Akku": "Batteria",
+  "Bezug": "Importazione",
+  "Einspeisung": "Esportazione",
+  "Netz": "Rete",
+  "produziert": "in produzione",
+  "ruht": "inattivo",
+  "kWh/Tag": "kWh/giorno",
+  "Übersicht": "Panoramica",
+  "Strings": "stringhe",
+  "Standardansicht": "Vista predefinita",
+  "Abbrechen": "Annulla",
+  "Fertig": "Fatto",
+  "Karten anordnen und ausblenden": "Ordina e nascondi le schede",
+  "Anpassen": "Personalizza",
+  "Haus/Netz": "Casa/Rete",
+  "Netz bzw. Hausverbrauch nicht eingerichtet": "Rete o consumo casa non configurati",
+  "ggü. Ø 30 Tage": "vs. media 30 giorni",
+  "Haus heute": "Casa oggi",
+  "Verbrauch · 30 Tage ›": "Consumo · 30 giorni ›",
+  "Hausverbrauch der letzten 30 Tage": "Consumo casa, ultimi 30 giorni",
+  "Diese Woche": "Questa settimana",
+  "gespart": "risparmiato",
+  "Heute": "Oggi",
+  "Gestern": "Ieri",
+  "Bester Tag ": "Giorno migliore ",
+  "Spitze heute": "Picco di oggi",
+  "um ": "alle ",
+  "Ø Leistung": "Potenza media",
+  "während der Produktion": "durante la produzione",
+  "Laufzeit heute": "Funzionamento oggi",
+  "über": "sopra",
+  "Autarkie heute": "Autosufficienza oggi",
+  "Eigenverbrauch heute": "Autoconsumo oggi",
+  "30 Tage ›": "30 giorni ›",
+  "Eigenverbrauch und Einspeisung der letzten 30 Tage": "Autoconsumo ed esportazione, ultimi 30 giorni",
+  "Ertragsprognose aus dem Energie-Dashboard": "Previsione di produzione dalla dashboard Energia",
+  "Prognose": "Previsione",
+  "heute": "oggi",
+  "am": "il",
+  "Jeder Punkt ist der Durchschnitt über 5 Minuten": "Ogni punto è la media su 5 minuti",
+  "Ø je 5 Minuten": "media 5 min",
+  "Linien": "Linee",
+  "Gestapelt": "Impilato",
+  "Mit eingeblendetem Haus, Akku oder Netz wird immer der ganze Tag gezeigt": "Con casa, batteria o rete mostrati viene sempre visualizzata l’intera giornata",
+  "Nur der Zeitraum mit Sonne bzw. Leistung": "Solo il periodo con sole o potenza",
+  "Tag": "giorno",
+  "Ganzer Tag, 0 bis 24 Uhr": "Giorno intero, da 0 a 24 h",
+  "Zoom zurücksetzen": "Reimposta zoom",
+  "Vortag": "Giorno precedente",
+  "Tag im Kalender wählen": "Scegli un giorno nel calendario",
+  "Nächster Tag": "Giorno successivo",
+  "Noch keine Verlaufsdaten für heute.": "Ancora nessuno storico per oggi.",
+  "Keine Daten vorhanden.": "Nessun dato disponibile.",
+  "Alle Linien ausgeblendet.": "Tutte le linee nascoste.",
+  "Kalender": "Calendario",
+  "Farbe = Ertrag des Tages": "Colore = produzione del giorno",
+  "Strg + Mausrad zum Zoomen": "Usa Ctrl + rotella per zoomare",
+  "Summe": "Totale",
+  " Uhr": "",
+  "Ø 5 min": "media 5 min",
+  "Produktion im": "Produzione nel",
+  "30 Tage": "30 giorni",
+  "Monat": "Mese",
+  "Vormonat": "Mese precedente",
+  "Nächster Monat": "Mese successivo",
+  "Statistiken werden gesammelt. Nach dem ersten vollen Tag erscheinen hier Balken.": "Statistiche in raccolta. Le barre compaiono dopo il primo giorno intero.",
+  "geschätzt, inklusive Startwert vor der Einrichtung": "stimato, inclusa la produzione prima della configurazione",
+  "Balken = Anteil an der Hochrechnung aus Ø 30 Tage": "Barra = quota della proiezione dalla media 30 giorni",
+  "Dieser Monat": "Questo mese",
+  "Dieses Jahr": "Quest’anno",
+  "Letzter Monat": "Mese scorso",
+  "Gesamt": "Totale",
+  "abbezahlt": "ammortizzato",
+  "Gewinn": "guadagno",
+  "voraussichtlich": "previsto",
+  "Amortisation von": "Rientro di",
+  "Kapazität": "capacità",
+  "Geladen heute (alle)": "Caricato oggi (totale)",
+  "Geladen heute": "Caricato oggi",
+  "Entladen heute (alle)": "Scaricato oggi (totale)",
+  "Entladen heute": "Scaricato oggi",
+  "Gemeinsam": "Combinato",
+  "Vorjahr": "Anno precedente",
+  "Nächstes Jahr": "Anno successivo",
+  "je Tag": "al giorno",
+  "weniger": "meno",
+  "mehr": "più",
+  "bester Tag": "giorno migliore",
+  "Produktion": "Produzione",
+  "Hellstes Modul = 100 %": "Modulo più luminoso = 100 %",
+  "rel. zum stärksten": "rispetto al più forte",
+  "Jeder String zu seinem Tageshöchstwert": "Ogni stringa rispetto al suo picco del giorno",
+  "je String eigenes Max.": "picco proprio per stringa",
+  "Höchster Wert eines Moduls am ganzen Tag = 100 %": "Valore massimo del modulo nell’intera giornata = 100 %",
+  "zum Tagesmaximum": "rispetto al picco del giorno",
+  "Jetzt": "Ora",
+  "Anordnen": "Ordina",
+  "Drehen": "Ruota",
+  "Tag abspielen": "Riproduci la giornata",
+  "Tempo beim Abspielen": "Velocità di riproduzione",
+  "live": "in diretta",
+  "Helligkeit je String zum Tageshöchstwert": "Luminosità per stringa rispetto al suo picco",
+  "Helligkeit zum Tagesmaximum": "Luminosità rispetto al picco del giorno",
+  "Helligkeit relativ zum stärksten Modul": "Luminosità rispetto al modulo più forte",
+  "Bester Tag": "Giorno migliore",
+  "Leistungsrekord": "Record di potenza",
+  "Ø 7 Tage": "Media 7 giorni",
+  "Ø 30 Tage": "Media 30 giorni",
+  "Ø 365 Tage": "Media 365 giorni",
+  "Ø gesamt": "Media complessiva",
+  "Noch keine Monatsdaten.": "Ancora nessun dato mensile.",
+  "Spannung": "Tensione",
+  "Strom": "Corrente",
+  "Letzte 30 Tage": "Ultimi 30 giorni",
+  "Noch keine Statistik": "Ancora nessuna statistica",
+  "String": "Stringa",
+  "Produktion je String, letzte 30 Tage": "Produzione per stringa, ultimi 30 giorni",
+  "Zählersprung (negativer Wert)": "salto del contatore (valore negativo)"
+};
+
 const CA = {
   "Lade Daten …": "Carregant dades …",
   "PV Summary konnte nicht geladen werden": "No s'ha pogut carregar PV Summary",

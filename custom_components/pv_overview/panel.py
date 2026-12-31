@@ -12,6 +12,7 @@ from homeassistant.components import frontend, panel_custom, websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
+from homeassistant.loader import async_get_integration
 
 from .const import (
     CONF_BATTERY_CAPACITY,
@@ -25,7 +26,6 @@ from .const import (
     STATIC_URL,
     SUBENTRY_BATTERY,
     SUBENTRY_STRING,
-    VERSION,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -47,6 +47,8 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
         store["static_registered"] = True
     if store.get("panel_registered"):
         return
+    # Version aus dem Manifest: hängt an der Panel-Adresse, damit Browser nach einem Update die neue Datei laden
+    store["version"] = str((await async_get_integration(hass, DOMAIN)).version)
     try:
         await panel_custom.async_register_panel(
             hass,
@@ -54,7 +56,7 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
             webcomponent_name="pv-summary-panel",
             sidebar_title="PV Summary",
             sidebar_icon="mdi:solar-power-variant",
-            module_url=f"{STATIC_URL}/pv-summary-panel.js?v={VERSION}",
+            module_url=f"{STATIC_URL}/pv-summary-panel.js?v={store['version']}",
             require_admin=False,
         )
     except ValueError as err:
@@ -120,7 +122,7 @@ def ws_get_config(
                 "strings": [s for s in subs.values() if s["type"] == SUBENTRY_STRING],
             }
         )
-    connection.send_result(msg["id"], {"version": VERSION, "entries": entries})
+    connection.send_result(msg["id"], {"version": hass.data[DOMAIN].get("version"), "entries": entries})
 
 
 def _clean_ids(value: Any) -> list[str]:
